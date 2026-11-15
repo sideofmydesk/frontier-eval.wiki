@@ -1,60 +1,85 @@
-# FrontierEval
+**Six slides, two minutes.** Each slide is a 1600×900 image you can save and drop into your own deck. The bullets beneath each one are the talking points. Click a slide to open the detail behind it.
 
-**Do the AI plugins your team relies on get worse as the models get better?**
-
-Coding agents like Claude Code are extended with plugins. A plugin is a set of written instructions: how to review code, which steps to follow, what to ignore. Those instructions are written for the models that exist at the time. Then a new model ships.
-
-FrontierEval is a small, repeatable test of what happens next. Its first subject is Anthropic's official code-review plugin.
-
-> **Status (15 November 2026): pilot in preparation.** The method is built and proven on real runs. The scored pilot has not run yet, so this site does not yet say whether the hypothesis holds. The [Results](Results) page will.
-
-## The hypothesis
-
-> **Plugins age badly.** Instructions written for an older model help less on a newer one, and may hold it back.
-
-It is a hypothesis because nobody routinely checks. Teams install a plugin, see it work, and keep it through several model generations.
-
-## How we are testing it
-
-We give the same real pull requests to the same model twice: once with the plugin, once with a plain one-paragraph request to review the code. We do this on two current models and compare against issues that human reviewers already found.
-
-One of those models, Claude Fable 5.2, was released after the plugin's current instructions were adopted. If plugins age badly, the plugin should add less on that newer model than on the older one.
-
-This first pilot is one step. Two models make a comparison, not a trend. The plan for a fuller answer is on [Learnings and Next Steps](Learnings-and-Next-Steps).
-
-## What an engineering leader can take from this today
-
-These came out of building the test. They hold whatever the results show.
-
-**1. A plugin may not be using the model you are paying for.**
-This plugin tells its helpers which model tier to use. When we selected a model for a review, most of the reviewing was done by models the plugin chose. Upgrading the model did not upgrade the review.
-
-**2. Your tooling may not tell you which model answered.**
-When a request was quietly answered by a different model, the tool's own summary still credited the one we asked for. If you compare models on quality or cost, check that the record is per request.
-
-**3. Defaults differ between models.**
-Two models in the same family, two months apart, ship with different default effort settings. A casual side-by-side is comparing settings as much as models.
-
-**4. Documentation drifts from behaviour.**
-The plugin's README describes a design it no longer uses. Its version number changed in a commit that altered nothing, one commit after a rewrite that carried no version at all.
-
-**5. More findings is not the same as better review.**
-On one test case the plugin reported 1 issue and a plain prompt reported 12, against 6 known issues. The plugin was right and narrow. The plain prompt was broad and noisy. Which you want depends on how your team treats review comments.
-
-**6. Evaluating this properly is cheap.**
-The whole pilot runs under a $150 ceiling. One review with the plugin cost about 78 cents.
-
-## Want the detail?
-
-The pages above are written for people deciding what their teams use. If you build with these tools, or evaluate them, there is a deeper layer.
-
-| If you are | Go to | You will find |
-|---|---|---|
-| **An engineer using AI coding tools** | [Deep Dive: For Engineers](For-Engineers) | How the harness drives Claude Code, how every request is logged, what the plugin actually does, where the cost goes |
-| **An AI evaluation practitioner** | [Deep Dive: For AI Evaluators](For-AI-Evaluators) | The experimental design, the choice of benchmark and its limits, grading, threats to validity |
-
-All pages: [Deep Dive index](Deep-Dive).
+> **Status (15 November 2026): pilot in preparation.** The method is built and proven on real runs. The scored pilot has not run, so slide 6 is still a question.
 
 ---
 
-*FrontierEval is a project of Side of My Desk.*
+[![Do your AI plugins age badly? FrontierEval is a repeatable test of whether an AI coding plugin still earns its place each time a new model ships.](images/slide-1-title.png)](Deep-Dive)
+
+- **Coding agents are extended with plugins**, and a plugin is a set of written instructions.
+- **Those instructions are written for the models of the day.** Then a new model ships.
+- **FrontierEval checks whether the plugin still helps.** Its first subject is the official code-review plugin for Claude Code.
+
+---
+
+[![The problem: the plugin was written for yesterday's model. Timeline: Claude Opus 5.5 released September 2026, the plugin's current instructions adopted October 2026, Claude Fable 5.2 released November 2026. Hypothesis: plugins age badly.](images/slide-2-problem.png)](Experimental-Design)
+
+- **Hypothesis: plugins age badly.** Instructions written for an older model help less on a newer one, and may hold it back.
+- **Teams rarely re-check.** A plugin gets installed, seems to work, and stays through several model generations.
+- **We have a natural test.** One of our two models was released after the plugin's current instructions were adopted.
+
+*Detail: [Experimental Design](Experimental-Design)*
+
+---
+
+[![What this gives a team: a decision before you upgrade, proof of which model did the work, and a small bill.](images/slide-3-value.png)](Learnings-and-Next-Steps)
+
+- **A decision before you upgrade.** When a model ships, know whether to keep, retune, or drop a plugin.
+- **Proof of which model did the work.** Quality and cost are attributed to the model that actually answered.
+- **A small bill.** The whole pilot runs under a $150 ceiling. One plugin review cost about 78 cents.
+
+*Detail: [Learnings and Next Steps](Learnings-and-Next-Steps)*
+
+---
+
+[![How to use it: four steps repeated on every model release. Pin, run twice, record, compare.](images/slide-4-how.png)](Architecture)
+
+- **Pin.** Fix the exact model, the plugin version, and the tool version.
+- **Run twice.** The same real pull requests, once with the plugin and once with a plain request to review.
+- **Record.** Log every request: which model answered, how many tokens, any switch to another model.
+- **Compare.** Score both against issues that human reviewers already found.
+
+*Detail: [Architecture](Architecture)*
+
+---
+
+[![What we have found so far: 3 models did the work in one single-model review; 1 versus 12 issues reported by plugin and plain prompt; 0 warnings when a different model answered; a plugin review cost 2.6 times a plain one.](images/slide-5-findings.png)](Early-Findings)
+
+- **The plugin picks its own models.** We chose one model for a review. The plugin sent the work to three.
+- **The plugin is selective; a plain prompt is thorough.** On one pull request with 6 known issues, the plugin reported 1 and the plain prompt reported 12.
+- **The tool did not flag a model switch.** In testing, its own summary credited the model we asked for when a different one answered.
+- **The plugin costs more.** About 2.6 times a plain review on the same pull request.
+
+These are early observations from set-up runs on one pull request. They are not pilot results.
+
+*Detail: [Early Findings](Early-Findings)*
+
+---
+
+[![The result we are waiting for: does the plugin help less on the newer model? Claude Opus 5.5 versus Claude Fable 5.2. Results pending.](images/slide-6-result.png)](Results)
+
+- **The measure:** how much better review is with the plugin than without it, on each model.
+- **The prediction:** if plugins age badly, the plugin helps less on the newer model.
+- **The test:** 120 reviews of 15 real pull requests, across both models.
+- **Not yet run.** This slide will be replaced with the answer.
+
+*Detail: [Results](Results)*
+
+---
+
+## Questions to take to your own team
+
+1. Which plugins or custom instructions do our engineers rely on, and when were they last checked against the model we use now?
+2. When we upgrade a model, do our plugins use it, or do they name their own?
+3. If a request were answered by a different model than the one we selected, would we know?
+4. Do we want an AI reviewer that says little and is usually right, or one that says a lot and needs filtering?
+5. What would it cost us to answer these with a measurement? Here it was under $150.
+
+## Go deeper
+
+| If you are | Start at | You will find |
+|---|---|---|
+| **An engineer using AI coding tools** | [Deep Dive: For Engineers](For-Engineers) | How the harness drives Claude Code, how every request is logged, what the plugin does, where the cost goes |
+| **An AI evaluation practitioner** | [Deep Dive: For AI Evaluators](For-AI-Evaluators) | The experimental design, the benchmark and its limits, grading, threats to validity |
+
+All pages: [Deep Dive index](Deep-Dive).
